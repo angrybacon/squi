@@ -139,6 +139,48 @@ local function ConfigureFont()
   end
 end
 
+---Add the average heal per mana to healing spells
+local function ConfigureHealing()
+  TooltipDataProcessor.AddTooltipPostCall(
+    Enum.TooltipDataType.Spell,
+    function(tooltip)
+      if not tooltip.GetSpell then
+        return
+      end
+      local _, id = tooltip:GetSpell()
+      local costs = id and C_Spell.GetSpellPowerCost(id)
+      local mana = 0
+      for _, cost in ipairs(costs or {}) do
+        if cost.type == Enum.PowerType.Mana then
+          mana = cost.cost
+        end
+      end
+      if mana == 0 then
+        return
+      end
+      local name = tooltip:GetName()
+      for index = 1, tooltip:NumLines() do
+        local text = _G[name .. "TextLeft" .. index]:GetText()
+        text = canaccessvalue(text) and text or ""
+        local minimum, maximum = text:match("Heals? .* for (%d+) to (%d+)")
+        local overtime = text:match("Heals? .* (%d+) .*over %d+ sec")
+        local average = minimum and (minimum + maximum) / 2 or overtime
+        if average then
+          tooltip:AddDoubleLine(
+            " ",
+            ("%.1f heal per mana"):format(average / mana),
+            nil,
+            nil,
+            nil,
+            HIGHLIGHT_FONT_COLOR:GetRGB()
+          )
+          return
+        end
+      end
+    end
+  )
+end
+
 local function ConfigureIdentifiers()
   ---@param tooltip GameTooltip
   ---@return string? id
@@ -250,6 +292,7 @@ table.insert(S.Modules, function()
   ConfigureBackground({ GameTooltip, ShoppingTooltip1, ShoppingTooltip2 })
   ConfigureDisenchant()
   ConfigureFont()
+  ConfigureHealing()
   ConfigureIdentifiers()
   ConfigureLink()
   ConfigureName()
