@@ -22,6 +22,7 @@ modules/Bars.lua
 modules/Camera.lua
 modules/Castbar.lua
 modules/Chat.lua
+modules/ClickCasting.lua
 modules/Commands.lua
 # modules/CooldownLine.lua
 modules/CooldownManager.lua
