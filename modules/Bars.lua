@@ -1,63 +1,8 @@
 ---@type string, Squi
 local _, S = ...
 
-local MARGIN = 24
-local GAP = 2
-
-local function ConfigureActions()
-  S.Commons.ConfigureLayout({
-    [Enum.EditModeSystem.ActionBar] = {
-      [Enum.EditModeActionBarSystemIndices.MainBar] = {
-        anchor = {
-          anchor = "BOTTOM",
-          anchored = "BOTTOM",
-          on = "UIParent",
-          x = 0,
-          y = MARGIN,
-        },
-      },
-      [Enum.EditModeActionBarSystemIndices.Bar2] = {
-        anchor = {
-          anchor = "TOP",
-          anchored = "BOTTOM",
-          on = "MainActionBar",
-          x = 0,
-          y = GAP,
-        },
-      },
-      [Enum.EditModeActionBarSystemIndices.Bar3] = {
-        anchor = {
-          anchor = "CENTER",
-          anchored = "CENTER",
-          on = "MainActionBar",
-          x = 0,
-          y = 0,
-        },
-      },
-      [Enum.EditModeActionBarSystemIndices.RightBar1] = {
-        anchor = {
-          anchor = "CENTER",
-          anchored = "CENTER",
-          on = "MultiBarBottomLeft",
-          x = 0,
-          y = 0,
-        },
-        settings = {
-          [Enum.EditModeActionBarSetting.Orientation] = Enum.ActionBarOrientation.Horizontal,
-        },
-      },
-    },
-    [Enum.EditModeSystem.VehicleLeaveButton] = {
-      anchor = {
-        anchor = "TOPRIGHT",
-        anchored = "BOTTOMRIGHT",
-        on = "MultiBarBottomLeft",
-        x = 0,
-        y = GAP,
-      },
-    },
-  })
-end
+local GAP = S.Commons.Bars.Gap
+local MARGIN = S.Commons.Bars.Margin
 
 local function ConfigureLabels()
   local cooldownFontId = "SquiCooldownFont"
@@ -66,15 +11,12 @@ local function ConfigureLabels()
     cooldownFont,
     { face = "Gothic", outline = true, scale = "Heading1" }
   )
-  for _, prefix in ipairs(
-    -- stylua: ignore
-    {
-      "ActionButton", -- Primary 1
-      "MultiBarBottomLeftButton", -- Primary 2
-      "MultiBarBottomRightButton", -- Secondary 1
-      "MultiBarRightButton", -- Secondary 2
-    }
-  ) do
+  for _, prefix in ipairs({
+    "ActionButton", -- Primary 1
+    "MultiBarBottomLeftButton", -- Primary 2
+    "MultiBarBottomRightButton", -- Secondary 1
+    "MultiBarRightButton", -- Secondary 2
+  }) do
     for index = 1, NUM_ACTIONBAR_BUTTONS do
       local button = _G[prefix .. index]
       S.Commons.Hide(button.HotKey)
@@ -96,40 +38,81 @@ local function ConfigureModifiers()
   RegisterStateDriver(MultiBarBottomRight, "visibility", "[mod:ctrl] show;hide")
 end
 
-local function ConfigurePet()
+-- NOTE Bars anchored on one another get snapped by Edit Mode, hiding a bar
+--      then moves the snapped ones which is blocked in combat. Anchor every
+--      bar on the screen from its bottom edge, one row above the other.
+local function ConfigurePosition()
+  local pitch = MainActionBar:GetHeight() + GAP
   S.Commons.ConfigureLayout({
     [Enum.EditModeSystem.ActionBar] = {
+      [Enum.EditModeActionBarSystemIndices.MainBar] = {
+        anchor = {
+          anchor = "BOTTOM",
+          anchored = "BOTTOM",
+          on = "UIParent",
+          x = 0,
+          y = MARGIN,
+        },
+      },
+      [Enum.EditModeActionBarSystemIndices.Bar2] = {
+        anchor = {
+          anchor = "BOTTOM",
+          anchored = "BOTTOM",
+          on = "UIParent",
+          x = 0,
+          y = MARGIN + pitch,
+        },
+      },
+      [Enum.EditModeActionBarSystemIndices.Bar3] = {
+        anchor = {
+          anchor = "BOTTOM",
+          anchored = "BOTTOM",
+          on = "UIParent",
+          x = 0,
+          y = MARGIN,
+        },
+      },
+      [Enum.EditModeActionBarSystemIndices.RightBar1] = {
+        anchor = {
+          anchor = "BOTTOM",
+          anchored = "BOTTOM",
+          on = "UIParent",
+          x = 0,
+          y = MARGIN + pitch,
+        },
+        settings = {
+          [Enum.EditModeActionBarSetting.Orientation] = Enum.ActionBarOrientation.Horizontal,
+        },
+      },
       [Enum.EditModeActionBarSystemIndices.PetActionBar] = {
         anchor = {
-          anchor = "TOP",
+          anchor = "BOTTOM",
           anchored = "BOTTOM",
-          on = "MultiBarBottomLeft",
+          on = "UIParent",
           x = 0,
-          y = GAP,
+          y = MARGIN + 2 * pitch,
         },
       },
     },
-  })
-end
-
-local function ConfigureTotems()
-  S.Commons.ConfigureLayout({
     [Enum.EditModeSystem.TotemActionBar] = {
       anchor = {
-        anchor = "TOP",
+        anchor = "BOTTOM",
         anchored = "BOTTOM",
-        on = "MultiBarBottomLeft",
+        on = "UIParent",
         x = 0,
-        y = GAP,
+        y = MARGIN + 2 * pitch,
+      },
+    },
+    [Enum.EditModeSystem.VehicleLeaveButton] = {
+      anchor = {
+        anchor = "CENTER",
+        anchored = "CENTER",
+        on = "UIParent",
+        x = 0,
+        y = 0,
       },
     },
   })
-  -- NOTE The flyouts hang above the bar, outside of its rectangle
-  S.Commons.Peek(
-    MultiCastActionBarFrame,
-    MultiCastFlyoutFrame,
-    MultiCastFlyoutFrameOpenButton
-  )
 end
 
 local function ConfigureVisibility()
@@ -145,14 +128,19 @@ local function ConfigureVisibility()
       S.Commons.Hide(divider)
     end
   end
+  S.Commons.Peek(
+    MultiCastActionBarFrame,
+    -- NOTE The flyouts hang above the bar, outside of its rectangle but should
+    --      still catch hover events.
+    MultiCastFlyoutFrame,
+    MultiCastFlyoutFrameOpenButton
+  )
 end
 
 table.insert(S.Modules, function()
   SetCVar("countdownForCooldowns", "1")
-  ConfigureActions()
   ConfigureLabels()
   ConfigureModifiers()
-  ConfigurePet()
-  ConfigureTotems()
+  ConfigurePosition()
   ConfigureVisibility()
 end)

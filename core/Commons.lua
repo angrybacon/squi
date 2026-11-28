@@ -62,6 +62,19 @@ end
 
 ---@class Commons
 local Commons = {
+  ---Layout shared with the modules positioning frames around the action bars
+  Bars = {
+    Gap = 2,
+    Margin = 24,
+    ---Distance from the screen's bottom to the top of the highest bar
+    ---@return number
+    Top = function()
+      local height = MainActionBar:GetHeight()
+      local bars = S.Commons.Bars
+      return bars.Margin + 2 * height + bars.Gap
+    end,
+  },
+
   ---@alias Anchor { anchor: string, anchored: string, on: string, x: number, y: number }
   ---@alias Options { anchor?: Anchor, settings?: table<number, number> }
   ---@param specifications table<number, Options | table<number, Options>>

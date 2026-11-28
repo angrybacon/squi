@@ -27,20 +27,20 @@ local function ConfigureFrames()
       },
       [Enum.EditModeUnitFrameSystemIndices.Focus] = {
         anchor = {
-          anchor = "RIGHT",
-          anchored = "LEFT",
-          on = "TargetFrame",
+          anchor = "LEFT",
+          anchored = "RIGHT",
+          on = "PlayerFrame",
           x = 0,
           y = 0,
         },
       },
       [Enum.EditModeUnitFrameSystemIndices.Player] = {
         anchor = {
-          anchor = "TOP",
+          anchor = "BOTTOM",
           anchored = "BOTTOMRIGHT",
-          on = "MultiBarBottomLeft",
+          on = "UIParent",
           x = -FRAME_OFFSET,
-          y = FRAME_MARGIN,
+          y = S.Commons.Bars.Top() + FRAME_MARGIN,
         },
       },
       [Enum.EditModeUnitFrameSystemIndices.Target] = {

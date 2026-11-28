@@ -9,11 +9,11 @@ local function ConfigurePosition()
   S.Commons.ConfigureLayout({
     [Enum.EditModeSystem.CastBar] = {
       anchor = {
-        anchor = "TOP",
+        anchor = "BOTTOM",
         anchored = "BOTTOM",
-        on = "MultiBarBottomLeft",
+        on = "UIParent",
         x = 0,
-        y = MARGIN,
+        y = S.Commons.Bars.Top() + MARGIN,
       },
     },
   })
