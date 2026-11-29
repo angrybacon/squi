@@ -38,6 +38,7 @@ modules/Meter.lua
 modules/Minimap.lua
 modules/Nameplates.lua
 modules/Objectives.lua
+modules/Ping.lua
 modules/Repair.lua
 modules/Swing.lua
 modules/Text.lua
