@@ -19,6 +19,7 @@ local Elements = {
   SystemPrimary = GameFontHighlightLarge,
   ZoneNamePrimary = ZoneTextString,
   ZoneNameSecondary = SubZoneTextString,
+  ZoneNameTertiary = PVPInfoTextString,
 }
 
 ---Rename the quest text contrast options
@@ -49,4 +50,5 @@ table.insert(S.Modules, function()
   S.Fonts.Set(Elements.SystemPrimary, { face = "Gothic" })
   S.Fonts.Set(Elements.ZoneNamePrimary, { face = "Gothic" })
   S.Fonts.Set(Elements.ZoneNameSecondary, { face = "Gothic" })
+  S.Fonts.Set(Elements.ZoneNameTertiary, { face = "Gothic" })
 end)
