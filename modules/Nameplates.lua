@@ -1,53 +1,20 @@
 ---@type string, Squi
 local _, S = ...
 
-table.insert(S.Modules, function()
-  ---Shorthand flag toggler
-  ---@param key string
-  ---@param flags table<number, boolean>
-  local function SetFlags(key, flags)
-    for flag, enabled in pairs(flags) do
-      C_CVar.SetCVarBitfield(key, flag, enabled)
-    end
-  end
+local TOTEM_ICON_SIZE = 48
 
-  SetCVar("ShowQuestUnitCircles", "1") -- NOTE Currently not working in Forever
-  SetCVar("UnitNameEnemyMinionName", "1")
-  SetCVar("UnitNameEnemyPlayerName", "1")
-  SetCVar("UnitNameFriendlyMinionName", "0")
-  SetCVar("UnitNameFriendlyPlayerName", "1")
-  SetCVar("UnitNameFriendlySpecialNPCName", "1")
-  SetCVar("UnitNameFriendlyTotemName", "0")
-  SetCVar("UnitNameHostleNPC", "1") -- NOTE Also misspelled in Blizzard's UI
-  SetCVar("UnitNameInteractiveNPC", "1")
-  SetCVar("UnitNameNPC", "0")
-  SetCVar("UnitNameNonCombatCreatureName", "1")
-  SetCVar("UnitNameOwn", "0")
-  SetCVar("UnitSurnameOwn", "0")
+---Shorthand toggler for multiple flags
+---@param key string
+---@param flags table<number, boolean>
+local function SetFlags(key, flags)
+  for flag, enabled in pairs(flags) do
+    C_CVar.SetCVarBitfield(key, flag, enabled)
+  end
+end
+
+local function ConfigureAuras()
   SetCVar("nameplateAuraScale", 1.0)
   SetCVar("nameplateDebuffPadding", 0.0)
-  SetCVar("nameplateShowAll", "1")
-  SetCVar("nameplateShowClassColor", "0")
-  SetCVar("nameplateShowEnemies", "1")
-  SetCVar("nameplateShowEnemyMinions", "1")
-  SetCVar("nameplateShowEnemyMinus", "1")
-  SetCVar("nameplateShowFriendlyClassColor", "0")
-  SetCVar("nameplateShowFriendlyNpcs", "0")
-  SetCVar("nameplateShowFriendlyPlayerMinions", "0")
-  SetCVar("nameplateShowFriendlyPlayers", "1")
-  SetCVar("nameplateShowFriendlyRealmName", "0")
-  SetCVar("nameplateShowOffscreen", "0")
-  SetCVar("nameplateShowOnlyNameForFriendlyPlayerUnits", "0")
-  SetCVar("nameplateShowSelf", "0")
-  SetCVar("nameplateSize", Enum.NamePlateSize.Large)
-  SetCVar("nameplateStyle", Enum.NamePlateStyle.Thin)
-  SetFlags("nameplateCastBarDisplay", {
-    [Enum.NamePlateCastBarDisplay.HighlightImportantCasts] = false,
-    [Enum.NamePlateCastBarDisplay.HighlightWhenCastTarget] = false,
-    [Enum.NamePlateCastBarDisplay.SpellIcon] = false,
-    [Enum.NamePlateCastBarDisplay.SpellName] = true,
-    [Enum.NamePlateCastBarDisplay.SpellTarget] = true,
-  })
   SetFlags("nameplateEnemyNpcAuraDisplay", {
     [Enum.NamePlateEnemyNpcAuraDisplay.Buffs] = true,
     [Enum.NamePlateEnemyNpcAuraDisplay.CrowdControl] = false,
@@ -63,6 +30,101 @@ table.insert(S.Modules, function()
     [Enum.NamePlateFriendlyPlayerAuraDisplay.Debuffs] = true,
     [Enum.NamePlateFriendlyPlayerAuraDisplay.LossOfControl] = false,
   })
+end
+
+local function ConfigureCastbars()
+  SetFlags("nameplateCastBarDisplay", {
+    [Enum.NamePlateCastBarDisplay.HighlightImportantCasts] = false,
+    [Enum.NamePlateCastBarDisplay.HighlightWhenCastTarget] = false,
+    [Enum.NamePlateCastBarDisplay.SpellIcon] = false,
+    [Enum.NamePlateCastBarDisplay.SpellName] = true,
+    [Enum.NamePlateCastBarDisplay.SpellTarget] = true,
+  })
+end
+
+local function ConfigureNames()
+  SetCVar("UnitNameEnemyMinionName", "1")
+  SetCVar("UnitNameEnemyPlayerName", "1")
+  SetCVar("UnitNameFriendlyMinionName", "0")
+  SetCVar("UnitNameFriendlyPlayerName", "1")
+  SetCVar("UnitNameFriendlySpecialNPCName", "1")
+  SetCVar("UnitNameFriendlyTotemName", "0")
+  SetCVar("UnitNameHostleNPC", "1") -- NOTE Also misspelled in Blizzard's UI
+  SetCVar("UnitNameInteractiveNPC", "1")
+  SetCVar("UnitNameNPC", "0")
+  SetCVar("UnitNameNonCombatCreatureName", "1")
+  SetCVar("UnitNameOwn", "0")
+  SetCVar("UnitSurnameOwn", "0")
+  SetCVar("nameplateShowFriendlyRealmName", "0")
+end
+
+local function ConfigurePets()
+  SetCVar("nameplateShowEnemyMinions", "1")
+  SetCVar("nameplateShowFriendlyPlayerMinions", "0")
+end
+
+local function ConfigurePlayers()
+  SetCVar("nameplateShowClassColor", "0")
+  SetCVar("nameplateShowFriendlyClassColor", "0")
+  SetCVar("nameplateShowFriendlyPlayers", "1")
+  SetCVar("nameplateShowOnlyNameForFriendlyPlayerUnits", "0")
+  SetCVar("nameplateShowSelf", "0")
+end
+
+local function ConfigureTotems()
+  SetCVar("nameplateShowFriendlyPlayerTotems", "1")
+
+  ---Show the totem icon in place of the nameplate content
+  ---@param nameplate table
+  ---@param unit string
+  local function Refresh(nameplate, unit)
+    local unitFrame = nameplate.UnitFrame
+    if not unitFrame then
+      return
+    end
+    local texture = nameplate.__Squi_Nameplates_totem
+    local name, kind = UnitName(unit), UnitCreatureType(unit)
+    local icon = not issecretvalue(name)
+      and not issecretvalue(kind)
+      and kind == "Totem"
+      and C_Spell.GetSpellTexture((name:gsub("%s+[%dIVX]+$", "")))
+    -- NOTE Nameplates are recycled so always set the alpha explicitly
+    unitFrame:SetAlpha(icon and 0 or 1)
+    if not icon then
+      if texture then
+        texture:Hide()
+      end
+      return
+    end
+    if not texture then
+      texture = nameplate:CreateTexture(nil, "OVERLAY")
+      texture:SetSize(TOTEM_ICON_SIZE, TOTEM_ICON_SIZE)
+      texture:SetPoint("BOTTOM", nameplate, "TOP", 0, 0)
+      nameplate.__Squi_Nameplates_totem = texture
+    end
+    texture:SetTexture(icon)
+    texture:Show()
+  end
+
+  local frame = CreateFrame("Frame")
+  frame:RegisterEvent("NAME_PLATE_UNIT_ADDED")
+  frame:SetScript("OnEvent", function(_, _, unit)
+    local nameplate = C_NamePlate.GetNamePlateForUnit(unit)
+    if nameplate then
+      Refresh(nameplate, unit)
+    end
+  end)
+end
+
+table.insert(S.Modules, function()
+  SetCVar("ShowQuestUnitCircles", "1") -- NOTE Currently not working in Forever
+  SetCVar("nameplateShowAll", "1")
+  SetCVar("nameplateShowEnemies", "1")
+  SetCVar("nameplateShowEnemyMinus", "1")
+  SetCVar("nameplateShowFriendlyNpcs", "0")
+  SetCVar("nameplateShowOffscreen", "0")
+  SetCVar("nameplateSize", Enum.NamePlateSize.Large)
+  SetCVar("nameplateStyle", Enum.NamePlateStyle.Thin)
   SetFlags("nameplateInfoDisplay", {
     [Enum.NamePlateInfoDisplay.CurrentHealthPercent] = false,
     [Enum.NamePlateInfoDisplay.CurrentHealthValue] = true,
@@ -83,4 +145,10 @@ table.insert(S.Modules, function()
     [Enum.NamePlateThreatDisplay.HealthBarColor] = true,
     [Enum.NamePlateThreatDisplay.Progressive] = true,
   })
+  ConfigureAuras()
+  ConfigureCastbars()
+  ConfigureNames()
+  ConfigurePets()
+  ConfigurePlayers()
+  ConfigureTotems()
 end)
