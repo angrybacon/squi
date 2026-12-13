@@ -5,16 +5,16 @@ local Spells = {
   Priest = {
     CureDisease = 528,
     DispelMagic1 = 527,
-    Heal1 = 2054,
+    Heal2 = 2055,
     LesserHeal3 = 2053,
-    PowerWordFortitude2 = 1244,
   },
   Shaman = {
     ChainHeal1 = 1064,
+    ChainHeal2 = 10622,
     CureDisease = 2870,
     CurePoison = 526,
-    HealingWave6 = 959,
     HealingWave7 = 8005,
+    HealingWave8 = 10395,
   },
 }
 
@@ -32,21 +32,19 @@ local PROFILES = {
     Button5 = { [Modifiers.None] = Spells.Priest.DispelMagic1 },
     LeftButton = {
       [Modifiers.None] = Spells.Priest.LesserHeal3,
-      [Modifiers.Ctrl] = Spells.Priest.Heal1,
+      [Modifiers.Ctrl] = Spells.Priest.Heal2,
     },
-    MiddleButton = { [Modifiers.None] = Spells.Priest.PowerWordFortitude2 },
-    -- RightButton = { [Modifiers.None] = Spells.Priest.Renew3 },
   },
   SHAMAN = {
     Button4 = { [Modifiers.None] = Spells.Shaman.CureDisease },
     Button5 = { [Modifiers.None] = Spells.Shaman.CurePoison },
     LeftButton = {
-      [Modifiers.None] = Spells.Shaman.HealingWave6,
-      [Modifiers.Ctrl] = Spells.Shaman.HealingWave7,
+      [Modifiers.None] = Spells.Shaman.HealingWave7,
+      [Modifiers.Ctrl] = Spells.Shaman.HealingWave8,
     },
     RightButton = {
       [Modifiers.None] = Spells.Shaman.ChainHeal1,
-      [Modifiers.Ctrl] = Spells.Shaman.ChainHeal1,
+      [Modifiers.Ctrl] = Spells.Shaman.ChainHeal2,
     },
   },
 }
