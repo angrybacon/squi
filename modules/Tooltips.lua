@@ -141,6 +141,13 @@ end
 
 ---Add the average heal per mana to healing spells
 local function ConfigureHealing()
+  ---Convert a number written with thousands separators e.g. `1,116`
+  ---@param text string
+  ---@return number
+  local function ToNumber(text)
+    return tonumber((text:gsub(",", "")))
+  end
+
   TooltipDataProcessor.AddTooltipPostCall(
     Enum.TooltipDataType.Spell,
     function(tooltip)
@@ -162,17 +169,18 @@ local function ConfigureHealing()
       for index = 1, tooltip:NumLines() do
         local text = _G[name .. "TextLeft" .. index]:GetText()
         text = canaccessvalue(text) and text or ""
-        local minimum, maximum = text:match("Heals? .* for (%d+) to (%d+)")
-        local overtime = text:match("Heals? .* (%d+) .*over %d+ sec")
-        local average = minimum and (minimum + maximum) / 2 or overtime
-        if average then
+        local left, right = text:match("Heals? .* for ([%d,]+) to ([%d,]+)")
+        local average = left and (ToNumber(left) + ToNumber(right)) / 2
+        local overtime = text:match("Heals? .* ([%d,]+) .*over %d+ sec")
+        local value = average or overtime and ToNumber(overtime)
+        if value then
           tooltip:AddDoubleLine(
             " ",
-            ("%.1f heal per mana"):format(average / mana),
+            ("%.1f heal per mana"):format(value / mana),
             nil,
             nil,
             nil,
-            HIGHLIGHT_FONT_COLOR:GetRGB()
+            GREEN_FONT_COLOR:GetRGB()
           )
           return
         end
