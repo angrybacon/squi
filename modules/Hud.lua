@@ -63,6 +63,10 @@ local function ConfigureFrames()
       },
     },
   })
+  -- NOTE First target of target is made on the fly so we set it dynamically
+  SetCVar("showTargetOfTarget", "1")
+  TargetFrameToT:ClearAllPoints()
+  TargetFrameToT:SetPoint("LEFT", TargetFrame, "RIGHT", 0, 0)
 end
 
 local function ConfigureParty()
