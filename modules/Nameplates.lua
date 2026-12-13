@@ -108,10 +108,20 @@ local function ConfigureTotems()
 
   local frame = CreateFrame("Frame")
   frame:RegisterEvent("NAME_PLATE_UNIT_ADDED")
-  frame:SetScript("OnEvent", function(_, _, unit)
-    local nameplate = C_NamePlate.GetNamePlateForUnit(unit)
-    if nameplate then
-      Refresh(nameplate, unit)
+  frame:RegisterEvent("PLAYER_REGEN_ENABLED")
+  frame:SetScript("OnEvent", function(_, event, unit)
+    if event == "NAME_PLATE_UNIT_ADDED" then
+      local nameplate = C_NamePlate.GetNamePlateForUnit(unit)
+      if nameplate then
+        Refresh(nameplate, unit)
+      end
+      return
+    end
+    for _, nameplate in ipairs(C_NamePlate.GetNamePlates()) do
+      local plateUnit = nameplate.UnitFrame and nameplate.UnitFrame.unit
+      if plateUnit then
+        Refresh(nameplate, plateUnit)
+      end
     end
   end)
 end
