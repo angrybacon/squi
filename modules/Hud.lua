@@ -2,8 +2,8 @@
 local _, S = ...
 
 local BOSS_MARGIN = 24
-local FRAME_MARGIN = 40
-local FRAME_OFFSET = 69
+local FRAME_MARGIN = 50
+local FRAME_OFFSET = 70
 local PARTY_MARGIN = 24
 -- NOTE Rough estimate of the action bars width for symmetry
 local PARTY_HEIGHT, PARTY_WIDTH = 50, 128
@@ -51,6 +51,15 @@ local function ConfigureFrames()
           x = FRAME_OFFSET * 2,
           y = 0,
         },
+      },
+    },
+    [Enum.EditModeSystem.VehicleLeaveButton] = {
+      anchor = {
+        anchor = "LEFT",
+        anchored = "RIGHT",
+        on = "PlayerFrame",
+        x = 0,
+        y = 0,
       },
     },
   })

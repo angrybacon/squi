@@ -2,7 +2,7 @@
 local _, S = ...
 
 -- NOTE This is the distance from the action bars
-local MARGIN = 70
+local MARGIN = 90
 local SIZE = 75
 
 local function ConfigurePosition()

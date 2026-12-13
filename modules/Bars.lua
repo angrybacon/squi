@@ -1,7 +1,6 @@
 ---@type string, Squi
 local _, S = ...
 
-local GAP = S.Commons.Bars.Gap
 local MARGIN = S.Commons.Bars.Margin
 
 local function ConfigureLabels()
@@ -14,6 +13,7 @@ local function ConfigureLabels()
   for _, prefix in ipairs({
     "ActionButton", -- Primary 1
     "MultiBarBottomLeftButton", -- Primary 2
+    "MultiBarLeftButton", -- Primary 3
     "MultiBarBottomRightButton", -- Secondary 1
     "MultiBarRightButton", -- Secondary 2
   }) do
@@ -42,7 +42,7 @@ end
 --      then moves the snapped ones which is blocked in combat. Anchor every
 --      bar on the screen from its bottom edge, one row above the other.
 local function ConfigurePosition()
-  local pitch = MainActionBar:GetHeight() + GAP
+  local pitch = S.Commons.Bars.Pitch()
   S.Commons.ConfigureLayout({
     [Enum.EditModeSystem.ActionBar] = {
       [Enum.EditModeActionBarSystemIndices.MainBar] = {
@@ -84,13 +84,25 @@ local function ConfigurePosition()
           [Enum.EditModeActionBarSetting.Orientation] = Enum.ActionBarOrientation.Horizontal,
         },
       },
+      [Enum.EditModeActionBarSystemIndices.RightBar2] = {
+        anchor = {
+          anchor = "BOTTOM",
+          anchored = "BOTTOM",
+          on = "UIParent",
+          x = 0,
+          y = MARGIN + pitch * 2,
+        },
+        settings = {
+          [Enum.EditModeActionBarSetting.Orientation] = Enum.ActionBarOrientation.Horizontal,
+        },
+      },
       [Enum.EditModeActionBarSystemIndices.PetActionBar] = {
         anchor = {
           anchor = "BOTTOM",
           anchored = "BOTTOM",
           on = "UIParent",
           x = 0,
-          y = MARGIN + 2 * pitch,
+          y = MARGIN + pitch * 3,
         },
       },
     },
@@ -100,23 +112,14 @@ local function ConfigurePosition()
         anchored = "BOTTOM",
         on = "UIParent",
         x = 0,
-        y = MARGIN + 2 * pitch,
-      },
-    },
-    [Enum.EditModeSystem.VehicleLeaveButton] = {
-      anchor = {
-        anchor = "CENTER",
-        anchored = "CENTER",
-        on = "UIParent",
-        x = 0,
-        y = 0,
+        y = MARGIN + pitch * 3,
       },
     },
   })
 end
 
 local function ConfigureVisibility()
-  SetActionBarToggles(true, true, true, false, false, false, false, "")
+  SetActionBarToggles(true, true, true, true, false, false, false, "")
   S.Commons.Hide(MainActionBar.EndCaps)
   S.Commons.Hide(MainActionBar.ActionBarPageNumber)
   S.Commons.Hide(MainActionBar.BorderArt)

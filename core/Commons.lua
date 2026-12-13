@@ -66,12 +66,17 @@ local Commons = {
   Bars = {
     Gap = 2,
     Margin = 24,
+    ---Offset from one bar to the one stacked above it, a single bar plus a gap
+    ---@return number
+    Pitch = function()
+      return MainActionBar:GetHeight() + S.Commons.Bars.Gap
+    end,
     ---Distance from the screen's bottom to the top of the highest bar
     ---@return number
     Top = function()
       local height = MainActionBar:GetHeight()
       local bars = S.Commons.Bars
-      return bars.Margin + 2 * height + bars.Gap
+      return bars.Margin + height * 3 + bars.Gap * 2
     end,
   },
 
