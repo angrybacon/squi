@@ -66,9 +66,16 @@ end
 local function ConfigurePlayers()
   SetCVar("nameplateShowClassColor", "0")
   SetCVar("nameplateShowFriendlyClassColor", "0")
-  SetCVar("nameplateShowFriendlyPlayers", "1")
   SetCVar("nameplateShowOnlyNameForFriendlyPlayerUnits", "0")
   SetCVar("nameplateShowSelf", "0")
+  SetCVar("nameplateUseClassColorForFriendlyPlayerUnitNames", "1")
+  -- NOTE Drop the plates of friendly players where it's crowded e.g. capitals
+  local frame = CreateFrame("Frame")
+  frame:RegisterEvent("PLAYER_ENTERING_WORLD")
+  frame:RegisterEvent("PLAYER_UPDATE_RESTING")
+  frame:SetScript("OnEvent", function()
+    SetCVar("nameplateShowFriendlyPlayers", IsResting() and "0" or "1")
+  end)
 end
 
 local function ConfigureTotems()
@@ -83,6 +90,9 @@ local function ConfigureTotems()
       return
     end
     local texture = nameplate.__Squi_Nameplates_totem
+    -- TODO The healthbar likely reappears in dungeons, test it without a group
+    --      by printing `issecretvalue` on both `name` and `kind` to see which
+    --      one is restricted.
     local name, kind = UnitName(unit), UnitCreatureType(unit)
     local icon = not issecretvalue(name)
       and not issecretvalue(kind)
