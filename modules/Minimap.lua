@@ -48,6 +48,7 @@ end
 
 table.insert(S.Modules, function()
   SetCVar("rotateMinimap", "0")
+  S.Commons.Hide(AddonCompartmentFrame)
   S.Commons.Hide(GameTimeFrame)
   S.Commons.Hide(MinimapCluster.DielFrame)
   S.Commons.Hide(MinimapCluster.MinimapContainer.PlayerCoords)
