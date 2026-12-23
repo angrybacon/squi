@@ -169,9 +169,9 @@ local function ConfigureHealing()
       for index = 1, tooltip:NumLines() do
         local text = _G[name .. "TextLeft" .. index]:GetText()
         text = canaccessvalue(text) and text or ""
-        local left, right = text:match("Heals? .* for ([%d,]+) to ([%d,]+)")
+        local left, right = text:match("[Hh]eals? .* for ([%d,]+) to ([%d,]+)")
         local average = left and (ToNumber(left) + ToNumber(right)) / 2
-        local overtime = text:match("Heals? .* ([%d,]+) .*over %d+ sec")
+        local overtime = text:match("[Hh]eals? .* ([%d,]+) .*over %d+ sec")
         local value = average or overtime and ToNumber(overtime)
         if value then
           tooltip:AddDoubleLine(
