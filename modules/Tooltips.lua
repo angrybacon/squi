@@ -293,6 +293,28 @@ local function ConfigurePosition()
   end)
 end
 
+---Show the unit price next to the vendor price of a stack
+local function ConfigurePrice()
+  TooltipDataProcessor.AddLinePostCall(
+    Enum.TooltipDataLineType.SellPrice,
+    function(tooltip, data)
+      if tooltip.isShopping or not tooltip.GetItem or not data.price then
+        return
+      end
+      local _, link = tooltip:GetItem()
+      local unit = link and select(11, C_Item.GetItemInfo(link))
+      if not unit or unit == 0 or data.price <= unit then
+        return
+      end
+      local right = _G[tooltip:GetName() .. "TextRight" .. tooltip:NumLines()]
+      local text = MoneyFormatterUtil.FormatMoney(unit, GameTooltipMoneyFormat)
+      right:SetText(text)
+      right:SetTextColor(COMMON_GRAY_COLOR:GetRGB())
+      right:Show()
+    end
+  )
+end
+
 table.insert(S.Modules, function()
   S.Commons.Hide(GameTooltip.StatusBar)
   S.Commons.Hide(ShoppingTooltip1.CompareHeader)
@@ -305,4 +327,5 @@ table.insert(S.Modules, function()
   ConfigureLink()
   ConfigureName()
   ConfigurePosition()
+  ConfigurePrice()
 end)
