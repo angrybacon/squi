@@ -34,8 +34,8 @@ When the user needs help debugging, read these sources first:
 ## Practices
 
 - Ad-hoc cookie fields stashed on Blizzard frames or objects should be
-  namespaced as `__Squi_<Feature>_<name>`, where `Feature` is the owning Lua
-  module and `name` is what the field holds
+  namespaced as `__Squi_<Feature>_<Name>`, where `Feature` is the owning Lua
+  module and `Name` is what the field holds, both in PascalCase
 
 ## Style
 

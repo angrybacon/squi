@@ -20,14 +20,14 @@ local function AddDivider(tooltip)
       end
       dividers.count = 0
     end)
-    tooltip.__Squi_Tooltips_dividers = dividers
+    tooltip.__Squi_Tooltips_Dividers = dividers
   end
   dividers.count = dividers.count + 1
   local divider = dividers.textures[dividers.count]
   if not divider then
     divider = tooltip:CreateTexture(nil, "OVERLAY")
     divider:SetColorTexture(S.Colors.Outline:GetRGBA())
-    divider:SetHeight(S.Commons.PixelSize(1))
+    divider:SetHeight(S.Commons.PixelSize(2))
     divider.Left = tooltip:CreateTexture()
     divider.Right = tooltip:CreateTexture()
     dividers.textures[dividers.count] = divider
@@ -242,12 +242,12 @@ local function ConfigureIdentifiers()
       tooltip:AddLine(id, COMMON_GRAY_COLOR:GetRGB())
       local url = "https://www.wowhead.com/forever/%s=%s"
       -- NOTE Save the forged link for further reference
-      tooltip.__Squi_Tooltips_link = url:format(it.parameter, id)
+      tooltip.__Squi_Tooltips_Link = url:format(it.parameter, id)
     end)
   end
 
   GameTooltip:HookScript("OnTooltipCleared", function(tooltip)
-    tooltip.__Squi_Tooltips_link = nil
+    tooltip.__Squi_Tooltips_Link = nil
   end)
 end
 
@@ -262,10 +262,10 @@ local function ConfigureLink()
       and IsControlKeyDown()
       and IsShiftKeyDown()
       and GameTooltip:IsShown()
-      and GameTooltip.__Squi_Tooltips_link
+      and GameTooltip.__Squi_Tooltips_Link
     then
       dialog:Show()
-      dialog.EditBox:SetText(GameTooltip.__Squi_Tooltips_link)
+      dialog.EditBox:SetText(GameTooltip.__Squi_Tooltips_Link)
       dialog.EditBox:HighlightText()
       dialog.EditBox:SetFocus()
     end

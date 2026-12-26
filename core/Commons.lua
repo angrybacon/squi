@@ -270,7 +270,7 @@ local Commons = {
       texture:SetSnapToPixelGrid(true)
       return texture
     end
-    local size = PixelSize(thickness == "thick" and 4 or 1)
+    local size = PixelSize(thickness == "thick" and 4 or 2)
     local bottom = CreateEdge()
     bottom:SetPoint("BOTTOMLEFT", region, "BOTTOMLEFT", 0, 0)
     bottom:SetPoint("BOTTOMRIGHT", region, "BOTTOMRIGHT", 0, 0)

@@ -89,7 +89,7 @@ local function ConfigureTotems()
     if not unitFrame then
       return
     end
-    local texture = nameplate.__Squi_Nameplates_totem
+    local texture = nameplate.__Squi_Nameplates_Totem
     -- TODO The healthbar likely reappears in dungeons, test it without a group
     --      by printing `issecretvalue` on both `name` and `kind` to see which
     --      one is restricted.
@@ -110,7 +110,7 @@ local function ConfigureTotems()
       texture = nameplate:CreateTexture(nil, "OVERLAY")
       texture:SetSize(TOTEM_ICON_SIZE, TOTEM_ICON_SIZE)
       texture:SetPoint("BOTTOM", nameplate, "TOP", 0, 0)
-      nameplate.__Squi_Nameplates_totem = texture
+      nameplate.__Squi_Nameplates_Totem = texture
     end
     texture:SetTexture(icon)
     texture:Show()
