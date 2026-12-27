@@ -7,10 +7,14 @@ local OFFSET = 16
 
 ---Draw a full width line centered on a blank line
 ---@param tooltip GameTooltip
-local function AddDivider(tooltip)
-  tooltip:AddLine(" ")
-  local line = _G[tooltip:GetName() .. "TextLeft" .. tooltip:NumLines()]
-  local dividers = tooltip.__Squi_Tooltips_dividers
+---@param index? number Existing blank line to use instead of adding one
+local function AddDivider(tooltip, index)
+  if not index then
+    tooltip:AddLine(" ")
+    index = tooltip:NumLines()
+  end
+  local line = _G[tooltip:GetName() .. "TextLeft" .. index]
+  local dividers = tooltip.__Squi_Tooltips_Dividers
   if not dividers then
     dividers = { count = 0, textures = {} }
     -- NOTE Each call gets its own texture, they all reset with the tooltip
@@ -81,6 +85,27 @@ local function ConfigureBackground(tooltips)
       end
     )
   end
+end
+
+---Separate the Broke Goblin section from the rest of the item tooltip
+local function ConfigureBrokeGoblin()
+  -- NOTE Runs after Broke Goblin added its lines, it registers its own call on
+  --      load while this one waits for the login
+  TooltipDataProcessor.AddTooltipPostCall(
+    Enum.TooltipDataType.Item,
+    function(tooltip)
+      local name = tooltip:GetName()
+      for index = 2, name and tooltip:NumLines() or 0 do
+        local line = _G[name .. "TextLeft" .. index]
+        local text = line:GetText()
+        if canaccessvalue(text) and text == "Broke Goblin" then
+          line:SetTextColor(COMMON_GRAY_COLOR:GetRGB())
+          AddDivider(tooltip, index - 1)
+          return
+        end
+      end
+    end
+  )
 end
 
 local function ConfigureDisenchant()
@@ -320,6 +345,7 @@ table.insert(S.Modules, function()
   S.Commons.Hide(ShoppingTooltip1.CompareHeader)
   S.Commons.Hide(ShoppingTooltip2.CompareHeader)
   ConfigureBackground({ GameTooltip, ShoppingTooltip1, ShoppingTooltip2 })
+  ConfigureBrokeGoblin()
   ConfigureDisenchant()
   ConfigureFont()
   ConfigureHealing()
