@@ -7,6 +7,7 @@ UNIT_NAME_FONT = S.Fonts.Faces.Gothic
 
 ---Rename confusing global region names
 local Elements = {
+  Countdown = SystemFont_Shadow_Large_Outline,
   Nameplate = SystemFont_NamePlate,
   NameplateLevel = SystemFont_NamePlateLevel,
   NameplateOutlined = SystemFont_NamePlate_Outlined,
@@ -59,6 +60,7 @@ table.insert(S.Modules, function()
   SetCVar("floatingCombatTextSpellMechanicsOther_v2", "0")
   SetCVar("floatingCombatTextSpellMechanics_v2", "0")
   SetCVar("questTextContrast", QuestBackgrounds.Dark)
+  S.Fonts.Set(Elements.Countdown, { face = "Gothic" })
   S.Fonts.Set(Elements.Nameplate, { face = "Gothic" })
   S.Fonts.Set(Elements.NameplateLevel, { face = "Gothic" })
   S.Fonts.Set(Elements.NameplateOutlined, { face = "Gothic" })
