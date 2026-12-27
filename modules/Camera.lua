@@ -8,9 +8,6 @@ local DISTANCE_OUTDOOR = 24
 
 local function ConfigureZoom()
   S.Commons.OnIndoorsChange(function(indoors)
-    if InCombatLockdown() then
-      return
-    end
     local target = indoors and DISTANCE_INDOOR or DISTANCE_OUTDOOR
     local delta = target - GetCameraZoom()
     if delta > 0 then
