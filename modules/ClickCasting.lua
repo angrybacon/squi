@@ -5,8 +5,8 @@ local Spells = {
   Priest = {
     CureDisease = 528,
     DispelMagic1 = 527,
-    Heal2 = 2055,
     Heal3 = 6063,
+    Heal4 = 6064,
     PrayerOfHealing1 = 596,
   },
   Shaman = {
@@ -32,8 +32,8 @@ local PROFILES = {
     Button4 = { [Modifiers.None] = Spells.Priest.CureDisease },
     Button5 = { [Modifiers.None] = Spells.Priest.DispelMagic1 },
     LeftButton = {
-      [Modifiers.None] = Spells.Priest.Heal2,
-      [Modifiers.Ctrl] = Spells.Priest.Heal3,
+      [Modifiers.None] = Spells.Priest.Heal3,
+      [Modifiers.Ctrl] = Spells.Priest.Heal4,
     },
     RightButton = {
       [Modifiers.None] = Spells.Priest.PrayerOfHealing1,
