@@ -8,10 +8,18 @@ local OFFSET = 16
 ---Draw a full width line centered on a blank line
 ---@param tooltip GameTooltip
 ---@param index? number Existing blank line to use instead of adding one
-local function AddDivider(tooltip, index)
+---@param inset? number Distance below the line's top, instead of its center
+local function AddDivider(tooltip, index, inset)
   if not index then
-    tooltip:AddLine(" ")
-    index = tooltip:NumLines()
+    -- NOTE A trailing blank line is as good as a new one
+    local last = tooltip:NumLines()
+    local right = _G[tooltip:GetName() .. "TextRight" .. last]
+    local text = _G[tooltip:GetName() .. "TextLeft" .. last]:GetText()
+    if not canaccessvalue(text) or text ~= " " or right:IsShown() then
+      tooltip:AddLine(" ")
+      last = tooltip:NumLines()
+    end
+    index = last
   end
   local line = _G[tooltip:GetName() .. "TextLeft" .. index]
   local dividers = tooltip.__Squi_Tooltips_Dividers
@@ -39,17 +47,103 @@ local function AddDivider(tooltip, index)
   divider:Show()
   -- NOTE Anchors can follow secret geometry, measuring cannot. Each helper
   --      spans between the tooltip's edge and the line, so its bottom corner
-  --      combines the tooltip's x with the line's vertical center.
+  --      combines the tooltip's x with the line's vertical position.
+  local edge, y = inset and "TOP" or "", inset and -inset or 0
   local left, right = divider.Left, divider.Right
   left:ClearAllPoints()
   left:SetPoint("TOPLEFT", tooltip, "TOPLEFT")
-  left:SetPoint("BOTTOMRIGHT", line, "RIGHT")
+  left:SetPoint("BOTTOMRIGHT", line, edge .. "RIGHT", 0, y)
   right:ClearAllPoints()
   right:SetPoint("TOPRIGHT", tooltip, "TOPRIGHT")
-  right:SetPoint("BOTTOMLEFT", line, "LEFT")
+  right:SetPoint("BOTTOMLEFT", line, edge .. "LEFT", 0, y)
   divider:ClearAllPoints()
   divider:SetPoint("LEFT", left, "BOTTOMLEFT")
   divider:SetPoint("RIGHT", right, "BOTTOMRIGHT")
+end
+
+---Separate the Broke Goblin section from the rest of the item tooltip
+local function ConfigureAuctioningBg()
+  -- NOTE Runs after Broke Goblin added its lines, it registers its own call on
+  --      load while this one waits for the login
+  TooltipDataProcessor.AddTooltipPostCall(
+    Enum.TooltipDataType.Item,
+    function(tooltip)
+      local name = tooltip:GetName()
+      for index = 2, name and tooltip:NumLines() or 0 do
+        local line = _G[name .. "TextLeft" .. index]
+        local text = line:GetText()
+        if canaccessvalue(text) and text == "Broke Goblin" then
+          line:SetTextColor(COMMON_GRAY_COLOR:GetRGB())
+          AddDivider(tooltip, index - 1)
+          return
+        end
+      end
+    end
+  )
+end
+
+---Separate the Simple Auction Value section from the rest of the item tooltip
+local function ConfigureAuctioningSav()
+  ---Original labels of the rows
+  local ROWS = { "Auction", "Avg Min Buyout", "Now vs Avg Min Buyout" }
+  ---Reword the rows following the title
+  ---@param name string
+  ---@param title number Line of the title
+  ---@param count number
+  local function Reword(name, title, count)
+    local auction
+    for index = title + 1, count do
+      local line = _G[name .. "TextLeft" .. index]
+      local text = line:GetText()
+      if not canaccessvalue(text) then
+        return
+      end
+      if text == ROWS[1] then
+        line:SetText("Now")
+        auction = line
+      elseif text == ROWS[2] then
+        line:SetText("Average")
+      elseif text == ROWS[3] then
+        -- NOTE The percentage keeps its color as part of the string. The line
+        -- stays blank since it can't be removed
+        line:SetText(" ")
+        local right = _G[name .. "TextRight" .. index]
+        local trend = right:GetText()
+        if auction and canaccessvalue(trend) then
+          auction:SetText(("Now %s"):format(trend))
+          right:Hide()
+        end
+      else
+        return
+      end
+    end
+  end
+  TooltipDataProcessor.AddTooltipPostCall(
+    Enum.TooltipDataType.Item,
+    function(tooltip)
+      local name = tooltip:GetName()
+      for index = 2, name and tooltip:NumLines() or 0 do
+        local line = _G[name .. "TextLeft" .. index]
+        local text = line:GetText()
+        -- NOTE The age of the data may follow the title in parentheses
+        if
+          canaccessvalue(text)
+          and text
+          and text:find("^Simple Auction Value")
+        then
+          -- NOTE It has no blank line above, so make room within the title
+          local _, size = line:GetFont()
+          line:SetText("\n" .. text)
+          line:SetTextColor(COMMON_GRAY_COLOR:GetRGB())
+          AddDivider(tooltip, index, size / 2)
+          Reword(name, index, tooltip:NumLines())
+          -- NOTE Lay the lines out again to fit the taller title
+          tooltip:Show()
+          return
+        end
+      end
+    end
+  )
 end
 
 ---@param tooltips GameTooltip[]
@@ -85,27 +179,6 @@ local function ConfigureBackground(tooltips)
       end
     )
   end
-end
-
----Separate the Broke Goblin section from the rest of the item tooltip
-local function ConfigureBrokeGoblin()
-  -- NOTE Runs after Broke Goblin added its lines, it registers its own call on
-  --      load while this one waits for the login
-  TooltipDataProcessor.AddTooltipPostCall(
-    Enum.TooltipDataType.Item,
-    function(tooltip)
-      local name = tooltip:GetName()
-      for index = 2, name and tooltip:NumLines() or 0 do
-        local line = _G[name .. "TextLeft" .. index]
-        local text = line:GetText()
-        if canaccessvalue(text) and text == "Broke Goblin" then
-          line:SetTextColor(COMMON_GRAY_COLOR:GetRGB())
-          AddDivider(tooltip, index - 1)
-          return
-        end
-      end
-    end
-  )
 end
 
 local function ConfigureDisenchant()
@@ -318,7 +391,7 @@ local function ConfigurePosition()
   end)
 end
 
----Show the unit price next to the vendor price of a stack
+---Show the unit price under the vendor price of a stack
 local function ConfigurePrice()
   TooltipDataProcessor.AddLinePostCall(
     Enum.TooltipDataLineType.SellPrice,
@@ -331,11 +404,11 @@ local function ConfigurePrice()
       if not unit or unit == 0 or data.price <= unit then
         return
       end
-      local right = _G[tooltip:GetName() .. "TextRight" .. tooltip:NumLines()]
       local text = MoneyFormatterUtil.FormatMoney(unit, GameTooltipMoneyFormat)
-      right:SetText(text)
-      right:SetTextColor(COMMON_GRAY_COLOR:GetRGB())
-      right:Show()
+      tooltip:AddLine(
+        ("Sell Price Unit: %s"):format(text),
+        HIGHLIGHT_FONT_COLOR:GetRGB()
+      )
     end
   )
 end
@@ -344,8 +417,9 @@ table.insert(S.Modules, function()
   S.Commons.Hide(GameTooltip.StatusBar)
   S.Commons.Hide(ShoppingTooltip1.CompareHeader)
   S.Commons.Hide(ShoppingTooltip2.CompareHeader)
+  ConfigureAuctioningBg()
+  ConfigureAuctioningSav()
   ConfigureBackground({ GameTooltip, ShoppingTooltip1, ShoppingTooltip2 })
-  ConfigureBrokeGoblin()
   ConfigureDisenchant()
   ConfigureFont()
   ConfigureHealing()
