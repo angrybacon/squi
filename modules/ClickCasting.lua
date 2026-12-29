@@ -4,7 +4,7 @@ local _, S = ...
 local Spells = {
   Priest = {
     CureDisease = 528,
-    DispelMagic1 = 527,
+    DispelMagic2 = 988,
     Heal3 = 6063,
     Heal4 = 6064,
     PrayerOfHealing1 = 596,
@@ -30,7 +30,7 @@ local Modifiers = {
 local PROFILES = {
   PRIEST = {
     Button4 = { [Modifiers.None] = Spells.Priest.CureDisease },
-    Button5 = { [Modifiers.None] = Spells.Priest.DispelMagic1 },
+    Button5 = { [Modifiers.None] = Spells.Priest.DispelMagic2 },
     LeftButton = {
       [Modifiers.None] = Spells.Priest.Heal3,
       [Modifiers.Ctrl] = Spells.Priest.Heal4,
