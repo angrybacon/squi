@@ -1,12 +1,11 @@
 ---@type string, Squi
 local NAME, S = ...
 
+---Tolerance when summing drop chances to 100%
 local EPSILON = 0.001
 
--- NOTE Forever only, so original-era item levels. Data adapted from
---      DisenchantBuddy and cross-checked against Disenchantry. Both disagree on
---      a few rows (e.g. weapon dust at ilvl 51-60). We asumme the former is
---      more correct.
+-- NOTE Data adapted from the Forever branches of DisenchantBuddy, our preferred
+--      single source of truth.
 
 ---@enum Materials
 local Materials = {
@@ -55,12 +54,7 @@ local TABLES = {
     { 45, Drop(Materials.SmallRadiantShard, 100, 2, 4) },
     { 50, Drop(Materials.LargeRadiantShard, 100, 2, 4) },
     { 55, Drop(Materials.SmallBrilliantShard, 100, 2, 4) },
-    { 60, Drop(Materials.NexusCrystal) },
-    {
-      92,
-      Drop(Materials.NexusCrystal, 33, 1, 1),
-      Drop(Materials.NexusCrystal, 67, 2, 2),
-    },
+    { 92, Drop(Materials.NexusCrystal) },
   },
 
   RARE = {

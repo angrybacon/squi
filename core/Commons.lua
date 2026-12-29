@@ -1,6 +1,7 @@
 ---@type string, Squi
 local NAME, S = ...
 
+---Tolerance when comparing frame anchor offsets
 local EPSILON = 0.001
 ---@type fun(indoors: boolean)[]
 local INDOORS_CALLBACKS = {}
