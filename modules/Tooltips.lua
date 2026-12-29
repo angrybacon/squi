@@ -237,7 +237,7 @@ local function ConfigureFont()
   end
 end
 
----Add the average heal per mana to healing spells
+---Add the value per mana to healing and shielding spells
 local function ConfigureHealing()
   ---Convert a number written with thousands separators e.g. `1,116`
   ---@param text string
@@ -270,15 +270,19 @@ local function ConfigureHealing()
         local left, right = text:match("[Hh]eals? .* for ([%d,]+) to ([%d,]+)")
         local average = left and (ToNumber(left) + ToNumber(right)) / 2
         local overtime = text:match("[Hh]eals? .* ([%d,]+) .*over %d+ sec")
-        local value = average or overtime and ToNumber(overtime)
+        local heal = average or overtime and ToNumber(overtime)
+        local absorb = text:match("[Aa]bsorb%a* ([%d,]+) [%a ]*damage")
+        local value = heal or absorb and ToNumber(absorb)
         if value then
+          local color = heal and GREEN_FONT_COLOR or LIGHTBLUE_FONT_COLOR
+          local unit = heal and "heal" or "damage"
           tooltip:AddDoubleLine(
             " ",
-            ("%.1f heal per mana"):format(value / mana),
+            ("%.1f %s per mana"):format(value / mana, unit),
             nil,
             nil,
             nil,
-            GREEN_FONT_COLOR:GetRGB()
+            color:GetRGB()
           )
           return
         end
