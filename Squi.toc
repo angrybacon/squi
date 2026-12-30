@@ -1,6 +1,6 @@
 ## Author: Mathieu Marques
 ## Interface: 16001
-## SavedVariables: SquiErrors, SquiFlights
+## SavedVariables: SquiErrors, SquiFlights, SquiTodos
 ## Notes: Personal interface addon, named after Squee because it rhymes
 ## Title: Squi
 ## Version: 0.1.0
@@ -43,4 +43,5 @@ modules/Priest.lua
 modules/Repair.lua
 modules/Swing.lua
 modules/Text.lua
+modules/Todo.lua
 modules/Tooltips.lua
